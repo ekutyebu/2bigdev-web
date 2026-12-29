@@ -1,4 +1,5 @@
 import { Calendar, Download, ExternalLink, RefreshCw } from "lucide-react";
+import MarkdownBody from "@/components/MarkdownBody";
 import { getAllReleases, REPO_URL } from "@/lib/github";
 
 export default async function UpdatesPage() {
@@ -51,9 +52,7 @@ export default async function UpdatesPage() {
               </div>
 
               <h2 className="text-lg font-extrabold text-white">{rel.name || rel.tag_name}</h2>
-              <p className="whitespace-pre-line text-xs leading-relaxed text-[#d4c8d2] sm:text-sm">
-                {(rel.body || "Release notes available on GitHub.").slice(0, 900)}
-              </p>
+              <MarkdownBody content={rel.body || "Release notes available on GitHub."} />
 
               <div className="flex flex-wrap gap-3 pt-2 text-xs font-bold">
                 {oxt && (
