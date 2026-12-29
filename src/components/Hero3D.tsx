@@ -2,7 +2,7 @@
 
 import { useEffect, useMemo, useRef, useState } from "react";
 import { Canvas, useFrame } from "@react-three/fiber";
-import { Float, Html, OrbitControls, Sparkles } from "@react-three/drei";
+import { Float, OrbitControls, Sparkles } from "@react-three/drei";
 import type * as THREE from "three";
 
 const SUITE_ORBS = [
@@ -43,15 +43,17 @@ function AiCoreScene() {
         orb.y + Math.sin(t * 1.1 + idx) * 0.18,
         Math.sin(angle) * orb.radius
       );
+      grp.rotation.y += delta * 0.9;
+      grp.rotation.x += delta * 0.4;
     });
   });
 
   return (
     <>
-      <ambientLight intensity={0.6} />
-      <directionalLight position={[5, 6, 5]} intensity={1.8} color="#ffd5c2" />
-      <pointLight position={[-4, -2, -3]} intensity={1.6} color="#77216f" />
-      <pointLight position={[0, 0, 2]} intensity={1.4} color="#e95420" />
+      <ambientLight intensity={0.65} />
+      <directionalLight position={[5, 6, 5]} intensity={1.9} color="#ffd5c2" />
+      <pointLight position={[-4, -2, -3]} intensity={1.7} color="#77216f" />
+      <pointLight position={[0, 0, 2]} intensity={1.5} color="#e95420" />
 
       <Float speed={1.5} rotationIntensity={0.35} floatIntensity={0.45}>
         <mesh ref={coreRef}>
@@ -59,7 +61,7 @@ function AiCoreScene() {
           <meshStandardMaterial
             color="#e95420"
             emissive="#8a2307"
-            emissiveIntensity={0.9}
+            emissiveIntensity={0.95}
             metalness={0.45}
             roughness={0.22}
           />
@@ -71,7 +73,7 @@ function AiCoreScene() {
         </mesh>
 
         <mesh ref={ringBRef}>
-          <torusGeometry args={[2.0, 0.022, 16, 72]} />
+          <torusGeometry args={[2.0, 0.024, 16, 72]} />
           <meshStandardMaterial color="#a855f7" emissive="#77216f" emissiveIntensity={0.5} roughness={0.3} />
         </mesh>
       </Float>
@@ -84,25 +86,27 @@ function AiCoreScene() {
           }}
         >
           <mesh>
-            <dodecahedronGeometry args={[0.24, 0]} />
+            <dodecahedronGeometry args={[0.26, 0]} />
             <meshStandardMaterial
               color={orb.color}
               emissive={orb.color}
-              emissiveIntensity={0.45}
+              emissiveIntensity={0.5}
               metalness={0.35}
-              roughness={0.25}
+              roughness={0.24}
             />
           </mesh>
-          <Html center distanceFactor={8} style={{ pointerEvents: "none" }}>
-            <span className="rounded-full border border-white/20 bg-[#191119]/85 px-2 py-0.5 text-[10px] font-semibold tracking-wide text-white shadow-lg backdrop-blur-md whitespace-nowrap">
-              {orb.label}
-            </span>
-          </Html>
         </group>
       ))}
 
       <Sparkles count={45} scale={6.5} size={2.2} speed={0.25} color="#ffd2c1" opacity={0.55} />
-      <OrbitControls enableZoom={false} enablePan={false} autoRotate autoRotateSpeed={0.35} maxPolarAngle={Math.PI * 0.68} minPolarAngle={Math.PI * 0.32} />
+      <OrbitControls
+        enableZoom={false}
+        enablePan={false}
+        autoRotate
+        autoRotateSpeed={0.35}
+        maxPolarAngle={Math.PI * 0.68}
+        minPolarAngle={Math.PI * 0.32}
+      />
     </>
   );
 }
@@ -130,23 +134,13 @@ export default function Hero3D() {
             <p className="text-lg font-extrabold text-white">AI Core</p>
           </div>
         </div>
-        <div className="absolute inset-x-4 bottom-4 flex flex-wrap justify-center gap-2">
-          {SUITE_ORBS.map((orb) => (
-            <span
-              key={orb.label}
-              className="rounded-full border border-white/15 bg-[#201821]/85 px-2.5 py-1 text-[11px] font-medium text-white"
-            >
-              {orb.label}
-            </span>
-          ))}
-        </div>
       </div>
     ),
     []
   );
 
   return (
-    <div className="ubuntu-window relative h-[300px] w-full overflow-hidden sm:h-[380px] lg:h-[440px]">
+    <div className="ubuntu-window relative h-[320px] w-full overflow-hidden sm:h-[390px] lg:h-[450px]">
       {/* Ubuntu-style Window Titlebar */}
       <div className="relative z-10 flex items-center justify-between border-b border-white/10 bg-[#181118]/90 px-3 py-2 text-xs text-[#b8adb6]">
         <div className="flex items-center gap-1.5">
@@ -160,17 +154,32 @@ export default function Hero3D() {
         </span>
       </div>
 
-      <div className="h-[calc(100%-34px)] w-full">
+      {/* 3D Canvas */}
+      <div className="relative h-[calc(100%-34px)] w-full">
         {!mounted || reducedMotion ? (
           fallbackGrid
         ) : (
           <Canvas
             dpr={isMobile ? [1, 1.25] : [1, 1.75]}
             camera={{ position: [0, 0.7, isMobile ? 6.2 : 5.3], fov: 46 }}
+            style={{ width: "100%", height: "100%" }}
           >
             <AiCoreScene />
           </Canvas>
         )}
+
+        {/* Crisp HTML Legend Overlay (zero React 19 Drei Html race) */}
+        <div className="pointer-events-none absolute inset-x-3 bottom-3 flex flex-wrap justify-center gap-1.5">
+          {SUITE_ORBS.map((orb) => (
+            <span
+              key={orb.label}
+              className="inline-flex items-center gap-1.5 rounded-full border border-white/15 bg-[#160f17]/80 px-2.5 py-0.5 text-[10px] font-semibold text-white backdrop-blur-md"
+            >
+              <span className="h-2 w-2 rounded-full" style={{ backgroundColor: orb.color }} />
+              {orb.label}
+            </span>
+          ))}
+        </div>
       </div>
     </div>
   );
